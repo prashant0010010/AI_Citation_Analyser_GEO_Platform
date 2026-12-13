@@ -1,0 +1,448 @@
+{
+  "name": "GEO 02 Full GEO analysis",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Full GEO analysis\nCollects fresh AI answers (collect_first), then runs the original 16 metric analysis and Citation Quality Score through the API, then reads the visibility metrics.\nSet target_url in Config if the site blocks automated fetching, or leave it empty to use the project website.",
+        "height": 220,
+        "width": 600
+      },
+      "id": "4366f2bc-7ec0-5e29-a563-c066e7a569ba",
+      "name": "Note Full GEO analysis",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -280
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "14573eeb-624b-584a-9015-dbbcac44e55b",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "494328ce-1791-58ec-a23c-93add999d5d2",
+              "name": "api_base_url",
+              "value": "https://YOUR-API-SERVICE.onrender.com",
+              "type": "string"
+            },
+            {
+              "id": "5cee5a89-3800-50cf-90f2-72a6077f152e",
+              "name": "project_id",
+              "value": 1,
+              "type": "number"
+            },
+            {
+              "id": "b4a09b6d-8415-5105-9086-17b342c21516",
+              "name": "poll_wait_seconds",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "f6994ff2-b1c5-5490-98e2-28031301dccf",
+              "name": "max_poll_attempts",
+              "value": 90,
+              "type": "number"
+            },
+            {
+              "id": "8f09b06c-cbca-5e85-903e-58e10e8c0831",
+              "name": "target_url",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "941e666d-80ec-5aa1-b770-c5d0bc6de6f0",
+              "name": "use_discovery",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fbb56314-8519-564e-8bc2-00ec10e335fa",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.api_base_url }}/v1/projects/{{ $('Config').first().json.project_id }}/analyze",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ collect_first: true, wait: false, target_url: $('Config').first().json.target_url, use_discovery: $('Config').first().json.use_discovery }) }}"
+      },
+      "id": "e7988fc7-3531-510a-9451-6439ec7184b9",
+      "name": "Start Analysis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "GEO API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.api_base_url }}/v1/projects/{{ $json.project_id }}/metrics",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "314a7dfe-675b-5d6e-8543-13dca6afd603",
+      "name": "Get Visibility Metrics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        -80
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "GEO API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "076db04b-2979-516a-8653-473a08f7f4c4",
+              "name": "run_id",
+              "value": "={{ $('Evaluate Run').last().json.run_id }}",
+              "type": "number"
+            },
+            {
+              "id": "89ad0bf4-12c2-5080-aa8e-8b83ab6393ee",
+              "name": "cqs_summary",
+              "value": "={{ JSON.stringify($('Evaluate Run').last().json.summary) }}",
+              "type": "string"
+            },
+            {
+              "id": "499e17e2-6f83-5157-af8f-f0d9c6965f10",
+              "name": "mention_rate",
+              "value": "={{ $json.metrics.mention_rate }}",
+              "type": "number"
+            },
+            {
+              "id": "9d0d72e8-2109-592e-9343-edb8460887b3",
+              "name": "recommendation_rate",
+              "value": "={{ $json.metrics.recommendation_rate }}",
+              "type": "number"
+            },
+            {
+              "id": "5f9059ed-a109-57e6-8384-4e2d01a15d5e",
+              "name": "citation_rate",
+              "value": "={{ $json.metrics.citation_rate }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7f8ee451-f16f-571b-b20e-cc83e9ca16cb",
+      "name": "Analysis Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2640,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ $('Config').first().json.poll_wait_seconds }}",
+        "unit": "seconds"
+      },
+      "id": "c491508c-7e82-503a-a7e7-111bc05de824",
+      "name": "Wait Before Poll",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        0
+      ],
+      "webhookId": "9a7c748e-210b-5132-92d3-2aa5b6185a33"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.api_base_url }}/v1/runs/{{ $json.run_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "bc935989-b70b-5c8f-a3d7-9356047fe9a7",
+      "name": "Check Run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "GEO API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst cfg = $('Config').first().json;\nconst attempt = $runIndex + 1;\nconst done = r.done === true;\nreturn [{ json: {\n  run_id: r.run_id, project_id: r.project_id, status: r.status, progress: r.progress,\n  summary: r.summary, error: r.error, attempt,\n  finished: done || attempt >= cfg.max_poll_attempts,\n  timed_out: !done && attempt >= cfg.max_poll_attempts,\n  succeeded: done && (r.status === 'completed' || r.status === 'partial')\n} }];"
+      },
+      "id": "5b476cec-66b2-53ce-9a4f-acef5dcd6479",
+      "name": "Evaluate Run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5c3a92e0-39dc-5da2-9c9e-08afa9227468",
+              "leftValue": "={{ $json.finished }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5c3a92e0-39dc-5da2-9c9e-08afa9227468",
+      "name": "Finished or Timed Out",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d95a92d5-20cc-54c2-9bed-53a7495617ec",
+              "leftValue": "={{ $json.succeeded }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d95a92d5-20cc-54c2-9bed-53a7495617ec",
+      "name": "Run Succeeded",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Run ' + $json.run_id + ' ended with status ' + $json.status + (($json.timed_out) ? ' (polling timed out, the run may still be going)' : '') + ($json.error ? ': ' + $json.error : '') }}"
+      },
+      "id": "48999c01-0dc0-5d39-afc3-6bf99e15317f",
+      "name": "Fail With Run Status",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        40
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Start Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Visibility Metrics": {
+      "main": [
+        [
+          {
+            "node": "Analysis Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Analysis": {
+      "main": [
+        [
+          {
+            "node": "Wait Before Poll",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Before Poll": {
+      "main": [
+        [
+          {
+            "node": "Check Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Run": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Run": {
+      "main": [
+        [
+          {
+            "node": "Finished or Timed Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finished or Timed Out": {
+      "main": [
+        [
+          {
+            "node": "Run Succeeded",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait Before Poll",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Succeeded": {
+      "main": [
+        [
+          {
+            "node": "Get Visibility Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fail With Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "614ba027-5f21-5065-991e-4a79e5357e7a",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

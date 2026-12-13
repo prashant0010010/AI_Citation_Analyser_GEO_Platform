@@ -1,0 +1,329 @@
+{
+  "name": "GEO 03 Historical visibility monitoring",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Historical visibility monitoring\nReads the latest metrics and the stored history, compares the latest run with the previous one and flags a drop of drop_threshold points or more in mention, recommendation or citation rate.\nThe flag is a field in the execution output. No email or chat message is sent by this workflow.",
+        "height": 220,
+        "width": 620
+      },
+      "id": "f1fa321a-372c-544f-8482-f5c18a28ccab",
+      "name": "Note Historical visibility monitori",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -280
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "7aaf84aa-516e-51e9-ac01-cab53860785d",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "494328ce-1791-58ec-a23c-93add999d5d2",
+              "name": "api_base_url",
+              "value": "https://YOUR-API-SERVICE.onrender.com",
+              "type": "string"
+            },
+            {
+              "id": "5cee5a89-3800-50cf-90f2-72a6077f152e",
+              "name": "project_id",
+              "value": 1,
+              "type": "number"
+            },
+            {
+              "id": "b4a09b6d-8415-5105-9086-17b342c21516",
+              "name": "poll_wait_seconds",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "f6994ff2-b1c5-5490-98e2-28031301dccf",
+              "name": "max_poll_attempts",
+              "value": 40,
+              "type": "number"
+            },
+            {
+              "id": "5c5204f6-70e2-5e73-a452-194f8fe00739",
+              "name": "drop_threshold",
+              "value": 5,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3a4863e5-e860-54d8-8d3e-1e3ef723fda1",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.api_base_url }}/v1/projects/{{ $('Config').first().json.project_id }}/metrics",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "c8e60d7f-179d-5592-901e-dc25e6035838",
+      "name": "Get Metrics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "GEO API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.api_base_url }}/v1/projects/{{ $('Config').first().json.project_id }}/history?scope=project&metric=mention_rate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "f9853427-e61f-5dd2-91bc-ea41d65ecd22",
+      "name": "Get History",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "GEO API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const m = $('Get Metrics').first().json;\nconst h = $input.first().json.observations || [];\nconst thr = $('Config').first().json.drop_threshold;\nconst keys = ['mention_rate', 'recommendation_rate', 'citation_rate'];\nconst changes = {}; const alerts = [];\nfor (const k of keys) {\n  const cur = m.metrics[k]; const prev = m.previous ? m.previous[k] : null;\n  const delta = (cur !== null && cur !== undefined && prev !== null && prev !== undefined) ? Math.round((cur - prev) * 10) / 10 : null;\n  changes[k] = { current: cur, previous: prev, delta };\n  if (delta !== null && delta <= -thr) alerts.push(k + ' fell by ' + Math.abs(delta) + ' points');\n}\nreturn [{ json: { run_id: m.run_id, run_started_at: m.run_started_at, history_points: h.length, changes, drop_detected: alerts.length > 0, alerts, has_previous: !!m.previous } }];"
+      },
+      "id": "727eda2a-54c1-5c9f-b2f4-123a3984a218",
+      "name": "Compare With Previous Run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "868373d0-9e06-5268-a018-c08b40c96e39",
+              "leftValue": "={{ $json.drop_detected }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1c49be0c-6b40-5feb-9379-e76242dea212",
+      "name": "Drop Detected",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1010cd44-c0d0-5574-9e36-df4de5f996b5",
+              "name": "flag",
+              "value": "visibility_drop",
+              "type": "string"
+            },
+            {
+              "id": "9fc144f0-092f-5b30-b466-c837dce6258a",
+              "name": "alerts",
+              "value": "={{ $json.alerts.join('; ') }}",
+              "type": "string"
+            },
+            {
+              "id": "41a1ef38-f7e6-50fc-8ac6-e737e8e5a942",
+              "name": "run_id",
+              "value": "={{ $json.run_id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "af8e30cf-dfd8-53cf-b6d8-14361a3a3bae",
+      "name": "Flag Visibility Drop",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5c0b9723-21c4-5ec1-897e-73d295f34e48",
+              "name": "flag",
+              "value": "stable",
+              "type": "string"
+            },
+            {
+              "id": "41a1ef38-f7e6-50fc-8ac6-e737e8e5a942",
+              "name": "run_id",
+              "value": "={{ $json.run_id }}",
+              "type": "number"
+            },
+            {
+              "id": "582b0360-3890-5902-9949-55c5e50a59f6",
+              "name": "has_previous",
+              "value": "={{ $json.has_previous }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5b7dd242-9b6f-53db-9f1c-7d3e9db64e95",
+      "name": "No Significant Change",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        80
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Metrics": {
+      "main": [
+        [
+          {
+            "node": "Get History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get History": {
+      "main": [
+        [
+          {
+            "node": "Compare With Previous Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare With Previous Run": {
+      "main": [
+        [
+          {
+            "node": "Drop Detected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drop Detected": {
+      "main": [
+        [
+          {
+            "node": "Flag Visibility Drop",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Significant Change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "52b3fd28-5119-5d57-81ec-133273aa7618",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,16 @@
+# Streamlit Community Cloud installs this file. Tested with Python 3.12 and 3.13.
+# Original analyser
+streamlit>=1.68
+requests>=2.31
+beautifulsoup4>=4.12
+lxml>=5.0
+trafilatura>=1.12
+numpy>=1.26
+scikit-learn>=1.4
+reportlab>=4.0
+python-dotenv>=1.0
+# Monitoring platform
+sqlalchemy>=2.0
+psycopg2-binary>=2.9
+plotly>=5.20
+pandas>=2.0

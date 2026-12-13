@@ -1,0 +1,534 @@
+{
+  "name": "GEO 04 Scheduled monitoring",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Scheduled monitoring\nEvery day at 06:00 (edit the Schedule Trigger) the workflow lists all projects and runs a collection for each one, one at a time, waiting for each run to finish.\nProjects with no active prompts or no configured provider return an error from the API, which makes that execution fail visibly.\nActivate the workflow after testing with the Manual Trigger.",
+        "height": 240,
+        "width": 640
+      },
+      "id": "7b9ee076-c534-5294-8e4e-481c10492145",
+      "name": "Note Scheduled monitoring",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "326697db-34f2-50ef-af60-32abe47ec63a",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -420,
+        80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a665b18f-d085-5c50-95fe-49a8ae5099f3",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "494328ce-1791-58ec-a23c-93add999d5d2",
+              "name": "api_base_url",
+              "value": "https://YOUR-API-SERVICE.onrender.com",
+              "type": "string"
+            },
+            {
+              "id": "5cee5a89-3800-50cf-90f2-72a6077f152e",
+              "name": "project_id",
+              "value": 1,
+              "type": "number"
+            },
+            {
+              "id": "b4a09b6d-8415-5105-9086-17b342c21516",
+              "name": "poll_wait_seconds",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "f6994ff2-b1c5-5490-98e2-28031301dccf",
+              "name": "max_poll_attempts",
+              "value": 40,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b838e5d3-e9c7-5a09-b307-fac5cc13855c",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.api_base_url }}/v1/projects",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "3f6ebb06-0030-5e0e-ac7f-ae1d3e27effd",
+      "name": "List Projects",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "GEO API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return ($input.first().json.projects || []).map(p => ({ json: { id: p.id, name: p.name } }));"
+      },
+      "id": "c3b8d0b0-2f16-5ff7-9060-76a92de539d1",
+      "name": "Split Projects",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "33039bc1-ef0a-56ff-b354-5d30086b6100",
+      "name": "Each Project",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.api_base_url }}/v1/projects/{{ $json.id }}/collect",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ wait: false }) }}"
+      },
+      "id": "b1835c8d-4242-52d8-9ac1-feb1c90005e0",
+      "name": "Start Collection",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        80
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "GEO API Key"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "74727d90-1d16-5590-bafe-3271c6b6d544",
+      "name": "All Projects Processed",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "41a1ef38-f7e6-50fc-8ac6-e737e8e5a942",
+              "name": "run_id",
+              "value": "={{ $json.run_id }}",
+              "type": "number"
+            },
+            {
+              "id": "9bf36ce9-d578-5944-ba53-e05bcd380350",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "d6fcf7c5-1881-5da7-a309-feeb0e094113",
+              "name": "summary",
+              "value": "={{ JSON.stringify($json.summary) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3a706774-9b42-54c5-9d15-09942e82bd02",
+      "name": "Run Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3000,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ $('Config').first().json.poll_wait_seconds }}",
+        "unit": "seconds"
+      },
+      "id": "f753c544-f15e-5f11-8173-ca4333f86be6",
+      "name": "Wait Before Poll",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        80
+      ],
+      "webhookId": "bb281b3e-5d57-51f5-83b3-96e279313f38"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.api_base_url }}/v1/runs/{{ $json.run_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "81894d3f-09e4-5873-bda8-2d12edaa1de0",
+      "name": "Check Run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        80
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "GEO API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst cfg = $('Config').first().json;\nconst attempt = $runIndex + 1;\nconst done = r.done === true;\nreturn [{ json: {\n  run_id: r.run_id, project_id: r.project_id, status: r.status, progress: r.progress,\n  summary: r.summary, error: r.error, attempt,\n  finished: done || attempt >= cfg.max_poll_attempts,\n  timed_out: !done && attempt >= cfg.max_poll_attempts,\n  succeeded: done && (r.status === 'completed' || r.status === 'partial')\n} }];"
+      },
+      "id": "c060a2ff-39d2-54b9-843d-5d168121e968",
+      "name": "Evaluate Run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d521142d-9736-5dea-b100-75f25d83008f",
+              "leftValue": "={{ $json.finished }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d521142d-9736-5dea-b100-75f25d83008f",
+      "name": "Finished or Timed Out",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b384f9dd-01d5-59a1-a9d6-f1bb15eaf515",
+              "leftValue": "={{ $json.succeeded }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b384f9dd-01d5-59a1-a9d6-f1bb15eaf515",
+      "name": "Run Succeeded",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Run ' + $json.run_id + ' ended with status ' + $json.status + (($json.timed_out) ? ' (polling timed out, the run may still be going)' : '') + ($json.error ? ': ' + $json.error : '') }}"
+      },
+      "id": "6b9e1e2a-f6aa-59f7-ab28-2c6f2a93a832",
+      "name": "Fail With Run Status",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "List Projects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Projects": {
+      "main": [
+        [
+          {
+            "node": "Split Projects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Projects": {
+      "main": [
+        [
+          {
+            "node": "Each Project",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each Project": {
+      "main": [
+        [
+          {
+            "node": "All Projects Processed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Start Collection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Collection": {
+      "main": [
+        [
+          {
+            "node": "Wait Before Poll",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Before Poll": {
+      "main": [
+        [
+          {
+            "node": "Check Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Run": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Run": {
+      "main": [
+        [
+          {
+            "node": "Finished or Timed Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finished or Timed Out": {
+      "main": [
+        [
+          {
+            "node": "Run Succeeded",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait Before Poll",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Succeeded": {
+      "main": [
+        [
+          {
+            "node": "Run Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fail With Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Summary": {
+      "main": [
+        [
+          {
+            "node": "Each Project",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f1cf95d2-5ba6-5198-9f25-7cae9489cb99",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

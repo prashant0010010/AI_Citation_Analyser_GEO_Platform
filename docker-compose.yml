@@ -1,0 +1,27 @@
+# Optional local stack: PostgreSQL + API + Streamlit. Not needed for Streamlit Community Cloud.
+# Usage: copy .env.example to .env, fill it in, then run: docker compose up --build
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: localdev
+      POSTGRES_DB: geo
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U postgres"], interval: 5s, retries: 10}
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://postgres:localdev@db:5432/geo
+    ports: ["8000:8000"]
+    depends_on: {db: {condition: service_healthy}}
+  app:
+    build: .
+    command: sh -c "pip install -q -r requirements.txt && streamlit run app.py --server.port 8501 --server.address 0.0.0.0"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://postgres:localdev@db:5432/geo
+    ports: ["8501:8501"]
+    depends_on: {db: {condition: service_healthy}}
+volumes:
+  pgdata:

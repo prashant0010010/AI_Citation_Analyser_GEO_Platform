@@ -1,0 +1,174 @@
+{
+  "name": "GEO 07 Generate PDF report",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Generate PDF report\nBuilds an on-demand PDF from the latest collected data for the project in Config and downloads it as a binary file. Open the Download node output to view the PDF.\nNo new collection is started. Run workflow 01 first if you want fresh answers.",
+        "height": 180,
+        "width": 560
+      },
+      "id": "0e279919-6473-51c8-ace4-2a6aaeba0601",
+      "name": "Note Generate PDF report",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "4c43fefc-23ea-555d-86f6-a1944fc456b1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "494328ce-1791-58ec-a23c-93add999d5d2",
+              "name": "api_base_url",
+              "value": "https://YOUR-API-SERVICE.onrender.com",
+              "type": "string"
+            },
+            {
+              "id": "5cee5a89-3800-50cf-90f2-72a6077f152e",
+              "name": "project_id",
+              "value": 1,
+              "type": "number"
+            },
+            {
+              "id": "b4a09b6d-8415-5105-9086-17b342c21516",
+              "name": "poll_wait_seconds",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "f6994ff2-b1c5-5490-98e2-28031301dccf",
+              "name": "max_poll_attempts",
+              "value": 40,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "602db471-09ea-5ba6-a87f-0ab3d4d765d3",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.api_base_url }}/v1/projects/{{ $('Config').first().json.project_id }}/reports",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ kind: 'on_demand' }) }}"
+      },
+      "id": "1ff67357-cccd-57ff-ab6e-73516642a907",
+      "name": "Create Report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "GEO API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.api_base_url }}/v1/reports/{{ $json.report_id }}/download",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "98b8abbe-7b61-5b28-903f-15c331168356",
+      "name": "Download Report PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "GEO API Key"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Create Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Report": {
+      "main": [
+        [
+          {
+            "node": "Download Report PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "44f2e260-1147-52c4-b43c-7404e2a96a1a",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

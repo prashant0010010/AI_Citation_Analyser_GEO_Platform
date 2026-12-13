@@ -1,0 +1,28 @@
+# Render Blueprint for the API service used by n8n. Create it with: New > Blueprint, then pick this repository.
+services:
+  - type: web
+    name: geo-monitor-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-api.txt
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL        # same Supabase or Neon string as in Streamlit secrets
+        sync: false
+      - key: GEO_API_KEY         # invent a random string, at least 16 characters
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: PERPLEXITY_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: BRAVE_API_KEY
+        sync: false

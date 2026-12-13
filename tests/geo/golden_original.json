@@ -1,0 +1,146 @@
+{
+ "overall": 70.5,
+ "band": "Good",
+ "pillars": {
+  "structural": 90.4,
+  "information": 67.9,
+  "entity": 68.1,
+  "authority": 55.6
+ },
+ "metrics": {
+  "1": [
+   "Direct Answer / BLUF Strength",
+   100.0,
+   "measured"
+  ],
+  "2": [
+   "Heading Hierarchy",
+   83.1,
+   "measured"
+  ],
+  "3": [
+   "Content Chunkability",
+   91.7,
+   "measured"
+  ],
+  "4": [
+   "Structured Data / Machine Readability",
+   83.3,
+   "measured"
+  ],
+  "5": [
+   "Information Density",
+   75.1,
+   "measured"
+  ],
+  "6": [
+   "Fact Density",
+   100.0,
+   "measured"
+  ],
+  "7": [
+   "Evidence Attribution",
+   0.0,
+   "proxy"
+  ],
+  "8": [
+   "Information Coverage",
+   91.7,
+   "proxy"
+  ],
+  "9": [
+   "Entity Presence",
+   82.7,
+   "measured"
+  ],
+  "10": [
+   "Entity Clarity",
+   65.0,
+   "measured"
+  ],
+  "11": [
+   "Entity Relationships",
+   85.0,
+   "measured"
+  ],
+  "12": [
+   "Contextual Relevance",
+   50.3,
+   "measured"
+  ],
+  "13": [
+   "Third-Party Mentions",
+   54.0,
+   "measured"
+  ],
+  "14": [
+   "Source Diversity",
+   45.0,
+   "measured"
+  ],
+  "15": [
+   "Citation Share",
+   57.5,
+   "measured"
+  ],
+  "16": [
+   "AI Referral Value / Citation Value",
+   68.9,
+   "estimate"
+  ]
+ },
+ "files": {
+  "analyzers/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "analyzers/authority_analyzer.py": "8db31414efd14e725dd7d5eff90fcee8fe9251a8239f47b2803a4625c4ce7790",
+  "analyzers/base.py": "9a024f781a5896b5a3e6b487568ea7e5cce6e4e648ab13829db3b37a7ac6bef2",
+  "analyzers/citation_analyzer.py": "dfe176d7fea19da1c17f461930f96291e7bc8d3bf231738e67a5712dac85b8af",
+  "analyzers/entity_analyzer.py": "9e280331885068068566160ea7d78702a4abd493d25a63305a3aaeaaa350bf06",
+  "analyzers/information_analyzer.py": "f77a5bd5075e90850b488955b4826941b22af7c2bc892ef993603567147d00a6",
+  "analyzers/semantic_analyzer.py": "9c33b1946a675d7f5b2f82aee1ad74fad47db109965b2938d93b2e795ea16406",
+  "analyzers/structural_analyzer.py": "f1708752eba5b063b79cf334860cd1749c73814f6b2a5cf710b6937ad2dec2b7",
+  "app.py": "f614f7b76275ee62545b3f84ead02665d788f6f10301a16fcbaaa411a8394d4d",
+  "collectors/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "collectors/search_collector.py": "a314fa2f076b2506022db5ecbb1887f59b2b7555c6759a895c17d21eec90d2c0",
+  "collectors/source_collector.py": "d2132d08aa2b5f0fe0df6cad728f32e2cfe21328c451e37c0859e72a0f278b53",
+  "collectors/url_collector.py": "b4463cb01a8bbd1162db836a14e2f445e5224ee134fffcd1e1beae3dcff7bd6a",
+  "components/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "components/ui.py": "3176f6d18f89a7f81224f5ba3836c43bf57fefedd985974668a7e4d5480d9882",
+  "config/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "config/lexicons.py": "d6b7d1cdaff8c284ee0c95dc17120aa8d7addfde80783d2712a10e2268cec145",
+  "config/scoring.py": "bae5b74d4c95d0d2ee84cf94d6f69120417f13617e2bc9cdf978d76d016bc0dd",
+  "config/settings.py": "ea30d424a24fb6f7fae2db19e3afcb0f6200aa6fed82d14f60aacb3875e8a78c",
+  "core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "core/demo.py": "8ad80577d50f60e8dd35b5d0a4cb198e27cab088eb9e6093703dd6613d75deac",
+  "core/enhance.py": "fc4abc6993ab9c381be63fa026c70822629f99998da45e1a10849bfc53891d7a",
+  "core/pipeline.py": "f1d4e20a5b63e5958d61c6915e74bdb97642b97acb843b2a64ebe3080529100f",
+  "core/recommendations.py": "b8f987d82e58790cf63f1c1fd662aafca5a588b6d1de0ad6a3dd2834975ad5a5",
+  "core/scoring.py": "9560bbc84e9846b30dd3a107293b3a0e10c7ec0c38bb80d44222eb244e563df1",
+  "models/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "models/schemas.py": "4eac92e8564d08b9ff2879b9ef8c34893da5a25bc6769e81df091bc722a603ec",
+  "pages/analysis.py": "15a55fa5a43943e563ad3c422d2527a7eff2dd03199d4116d4f7a2c3a84eb47f",
+  "pages/citation_opportunities.py": "7c3faf97cad7e3ab42be4274cdab9d18bd73f8383f12700602b27db89d4c0ede",
+  "pages/home.py": "b16d7db502e86cd4acc7b602ea192bee587abe21681538f8caa5f2e69fd412d4",
+  "pages/methodology.py": "d83a4bc25c4456798acff20a5a51834d98e3cbf0962d96b08ca1611cf074f9f8",
+  "pages/new_analysis.py": "31b0ad473419d5f6db5329c1f13810720ee766b0e7626f1f476e02e846a0c728",
+  "pages/report.py": "a79d2cb2917f5ad167f6364960c3102424a16d978007d5b76e4e66d8c0916d8a",
+  "pages/results.py": "368cf4e4c2ba28e591f4fb87ff759c3693387878568f506e129faa3aaf2710a6",
+  "pages/settings.py": "9324f43ec7950c935cdeabe01fc784479ef0c7de84d9a449c3b70b8db2d98c9d",
+  "pages/source_collection.py": "d168ccae6696dbfc3a39cd93de921f13ff2e6eaa85385ba406bc152e97459592",
+  "providers/__init__.py": "18c0ba485647135bdaa0343785cf6c6babbb4a00fe5b334106aa3af1b46026b9",
+  "providers/anthropic.py": "497194acdbadae03c97c97758b5b945b776370fcfddcc95cb0c4a36d83d0e835",
+  "providers/base.py": "64fffa2d74c442d8293c54553667ef126718390d114b0429169c682dc17c5330",
+  "providers/gemini.py": "2e33ff360f73f7cd69554ab7d713b1973764ca896767600c6cc95524b18b8ed3",
+  "providers/openai.py": "ca0e5fe8915bc16722b4cf209782b7170b608a3cc7c73a0645ca06ce4281d363",
+  "reporting/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "reporting/narrative.py": "51c1d6b63568e34208a018d140eb6537d78c09324ed1e0aff22c4e6c40e773a8",
+  "reporting/pdf_report.py": "a4b925dda04c2821b459c73f85fe67a538c4820fe4e939ae58e1a19a217992d0",
+  "scripts/regenerate_sample.py": "1b626cee8817a235a1455bd54d24fc25a6f3d6b5e5d95f6c57c4265b6c26e427",
+  "scripts/run_cli_demo.py": "7775ef62ea98ef78bce35a9827882f03b51e29a1154b5b3ec2679f1ff93bafab",
+  "utils/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "utils/cache.py": "1619dacad8c39e6ac903ff06f6a6ea7b4c111b0f8855577e455d0876a14b8340",
+  "utils/query.py": "e3d0145be73c670576fb405726c0c1fe6709911a7396a822673e96bce5735d95",
+  "utils/security.py": "7afcec8dbf00d0b469ab560457af1910cbc9210a995290b926290138b0b22c03",
+  "utils/text.py": "c6da632f76f9be63b08a8b357ac5b28d3f3e25b7aa0ebf23b875b4ebfe0e0f57",
+  "utils/urls.py": "69062a48a1d5bc254f76384c97bc827969bd0e83c67842a55f1c85d82edee74d"
+ }
+}
